@@ -3,32 +3,43 @@ import Cocoa
 final class LogoGalleryWindowController: NSWindowController {
     private struct LogoOption {
         let id: String
-        let title: String
-        let subtitle: String
+        let titleEn: String
+        let titleZh: String
+        let subtitleEn: String
+        let subtitleZh: String
         let imageName: String
     }
 
     private let options: [LogoOption] = [
         LogoOption(
             id: "A",
-            title: "方案 A：极简毛玻璃键帽",
-            subtitle: "深海渐变 · 磨砂玻璃 ⌘X 键帽 + 激光切线",
+            titleEn: "Style A: Frosted Keycap",
+            titleZh: "方案 A：极简毛玻璃键帽",
+            subtitleEn: "Deep ocean gradient · Frosted ⌘X keycap with laser cut line",
+            subtitleZh: "深海渐变 · 磨砂玻璃 ⌘X 键帽 + 激光切线",
             imageName: "preview-a"
         ),
         LogoOption(
             id: "B",
-            title: "方案 B：Finder 穿梭光轨",
-            subtitle: "天蓝渐变 · 虚线文件卡片滑向立体文件夹",
+            titleEn: "Style B: Finder Motion Trail",
+            titleZh: "方案 B：Finder 穿梭光轨",
+            subtitleEn: "Sky blue gradient · Dashed file card gliding into a folder",
+            subtitleZh: "天蓝渐变 · 虚线文件卡片滑向立体文件夹",
             imageName: "preview-b"
         ),
         LogoOption(
             id: "C",
-            title: "方案 C：钛金剪刀徽章",
-            subtitle: "哑光钛灰 · ⌘ 符号融合精密剪刀与橙色轴心",
+            titleEn: "Style C: Titanium Scissors Badge",
+            titleZh: "方案 C：钛金剪刀徽章",
+            subtitleEn: "Matte titanium · ⌘ symbol fused with precision scissors",
+            subtitleZh: "哑光钛灰 · ⌘ 符号融合精密剪刀与橙色轴心",
             imageName: "preview-c"
         )
     ]
 
+    private let headerTitle = NSTextField(labelWithString: "")
+    private var titleLabels: [String: NSTextField] = [:]
+    private var subtitleLabels: [String: NSTextField] = [:]
     private var actionButtons: [String: NSButton] = [:]
     private var cardBoxes: [String: NSBox] = [:]
     private let statusLabel = NSTextField(labelWithString: "")
@@ -42,12 +53,11 @@ final class LogoGalleryWindowController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        window.title = "MoveX — 选择 App Logo 图标"
         window.center()
         window.isReleasedWhenClosed = false
         self.init(window: window)
         setupUI()
-        refreshSelectionUI()
+        applyLocalization()
     }
 
     private func setupUI() {
@@ -67,7 +77,6 @@ final class LogoGalleryWindowController: NSWindowController {
             rootStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20)
         ])
 
-        let headerTitle = NSTextField(labelWithString: "三套定制 macOS 图标方案（已按苹果 Squircle 圆角规范裁切）")
         headerTitle.font = NSFont.systemFont(ofSize: 15, weight: .semibold)
         rootStack.addArrangedSubview(headerTitle)
 
@@ -102,16 +111,16 @@ final class LogoGalleryWindowController: NSWindowController {
                 imageView.image = image
             }
 
-            let titleLabel = NSTextField(labelWithString: option.title)
+            let titleLabel = NSTextField(labelWithString: "")
             titleLabel.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
             titleLabel.alignment = .center
 
-            let subLabel = NSTextField(wrappingLabelWithString: option.subtitle)
+            let subLabel = NSTextField(wrappingLabelWithString: "")
             subLabel.font = NSFont.systemFont(ofSize: 11)
             subLabel.textColor = .secondaryLabelColor
             subLabel.alignment = .center
 
-            let button = NSButton(title: "设为当前图标", target: self, action: #selector(selectLogoClicked(_:)))
+            let button = NSButton(title: "", target: self, action: #selector(selectLogoClicked(_:)))
             button.bezelStyle = .rounded
             button.tag = optionTag(for: option.id)
 
@@ -123,6 +132,8 @@ final class LogoGalleryWindowController: NSWindowController {
             box.contentView = cardStack
             cardsRow.addArrangedSubview(box)
 
+            titleLabels[option.id] = titleLabel
+            subtitleLabels[option.id] = subLabel
             actionButtons[option.id] = button
             cardBoxes[option.id] = box
         }
@@ -164,14 +175,29 @@ final class LogoGalleryWindowController: NSWindowController {
         refreshSelectionUI()
     }
 
+    func applyLocalization() {
+        window?.title = L10n.t("MoveX — Choose App Icon", zh: "MoveX — 选择 App Logo 图标")
+        headerTitle.stringValue = L10n.t(
+            "Three custom macOS app icons (cropped to Apple's squircle mask)",
+            zh: "三套定制 macOS 图标方案（已按苹果 Squircle 圆角规范裁切）"
+        )
+        for option in options {
+            titleLabels[option.id]?.stringValue = L10n.t(option.titleEn, zh: option.titleZh)
+            subtitleLabels[option.id]?.stringValue = L10n.t(option.subtitleEn, zh: option.subtitleZh)
+        }
+        refreshSelectionUI()
+    }
+
     func refreshSelectionUI() {
         let current = Preferences.shared.selectedLogoVariant
         for option in options {
             let isSelected = (option.id == current)
             if let button = actionButtons[option.id] {
-                button.title = isSelected ? "✓ 当前使用中" : "设为当前图标"
+                button.title = isSelected
+                    ? L10n.t("✓ Active", zh: "✓ 当前使用中")
+                    : L10n.t("Use This Icon", zh: "设为当前图标")
                 button.isEnabled = !isSelected
-                button.keyEquivalent = isSelected ? "" : ""
+                button.keyEquivalent = ""
             }
             if let box = cardBoxes[option.id] {
                 box.borderColor = isSelected ? NSColor.controlAccentColor : NSColor.separatorColor
@@ -181,13 +207,19 @@ final class LogoGalleryWindowController: NSWindowController {
             }
         }
 
-        statusLabel.stringValue = "已应用方案 \(current) 到当前运行实例。如需永久替换 Finder 中的 .app 图标并重新签名，可在项目目录执行：./scripts/switch-icon.sh \(current)（重签名后需重新核对一次辅助功能开关）。"
+        statusLabel.stringValue = L10n.t(
+            "Style \(current) is applied to the running app. To permanently replace the .app icon in Finder, run ./scripts/switch-icon.sh \(current) from the project directory (re-signing requires re-checking Accessibility).",
+            zh: "已应用方案 \(current) 到当前运行实例。如需永久替换 Finder 中的 .app 图标并重新签名，可在项目目录执行：./scripts/switch-icon.sh \(current)（重签名后需重新核对一次辅助功能开关）。"
+        )
     }
 }
 
 final class PermissionGuideWindowController: NSWindowController {
+    private let titleLabel = NSTextField(labelWithString: "")
+    private let bodyLabel = NSTextField(wrappingLabelWithString: "")
     private let statusBadge = NSTextField(labelWithString: "")
-    private let actionButton = NSButton(title: "打开「辅助功能」设置", target: nil, action: nil)
+    private let actionButton = NSButton(title: "", target: nil, action: nil)
+    private let closeButton = NSButton(title: "", target: nil, action: nil)
 
     convenience init() {
         let window = NSWindow(
@@ -196,12 +228,11 @@ final class PermissionGuideWindowController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        window.title = "MoveX — 需要辅助功能权限"
         window.center()
         window.isReleasedWhenClosed = false
         self.init(window: window)
         setupUI()
-        refreshStatus()
+        applyLocalization()
     }
 
     private func setupUI() {
@@ -221,12 +252,8 @@ final class PermissionGuideWindowController: NSWindowController {
             stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -20)
         ])
 
-        let titleLabel = NSTextField(labelWithString: "授权 MoveX 监听 Finder 快捷键")
         titleLabel.font = NSFont.systemFont(ofSize: 16, weight: .semibold)
 
-        let bodyLabel = NSTextField(wrappingLabelWithString:
-            "为了在访达（Finder）和桌面中将 ⌘X / ⌘V 转换为安全的原生文件移动操作（同时在重命名文件或搜索时自动放行文本剪切），请在：\n\n系统设置 → 隐私与安全性 → 辅助功能 中勾选「MoveX」。开启后本窗口会自动识别生效。"
-        )
         bodyLabel.font = NSFont.systemFont(ofSize: 12.5)
         bodyLabel.textColor = .secondaryLabelColor
 
@@ -241,7 +268,8 @@ final class PermissionGuideWindowController: NSWindowController {
         actionButton.bezelStyle = .rounded
         actionButton.keyEquivalent = "\r"
 
-        let closeButton = NSButton(title: "稍后处理", target: self, action: #selector(closeClicked))
+        closeButton.target = self
+        closeButton.action = #selector(closeClicked)
         closeButton.bezelStyle = .rounded
 
         buttonRow.addArrangedSubview(actionButton)
@@ -253,13 +281,25 @@ final class PermissionGuideWindowController: NSWindowController {
         stack.addArrangedSubview(buttonRow)
     }
 
+    func applyLocalization() {
+        window?.title = L10n.t("MoveX — Accessibility Permission Required", zh: "MoveX — 需要辅助功能权限")
+        titleLabel.stringValue = L10n.t("Allow MoveX to Observe Finder Shortcuts", zh: "授权 MoveX 监听 Finder 快捷键")
+        bodyLabel.stringValue = L10n.t(
+            "To turn ⌘X / ⌘V into safe native file moves in Finder and Desktop (while letting normal text editing pass through in rename and search fields), enable MoveX under:\n\nSystem Settings → Privacy & Security → Accessibility. This window will update automatically once granted.",
+            zh: "为了在访达（Finder）和桌面中将 ⌘X / ⌘V 转换为安全的原生文件移动操作（同时在重命名文件或搜索时自动放行文本剪切），请在：\n\n系统设置 → 隐私与安全性 → 辅助功能 中勾选「MoveX」。开启后本窗口会自动识别生效。"
+        )
+        actionButton.title = L10n.t("Open Accessibility Settings", zh: "打开「辅助功能」设置")
+        closeButton.title = L10n.t("Later", zh: "稍后处理")
+        refreshStatus()
+    }
+
     func refreshStatus() {
         if AccessibilityHelper.isTrusted(prompt: false) {
-            statusBadge.stringValue = "✅ 已获得辅助功能权限，MoveX 已就绪！"
+            statusBadge.stringValue = L10n.t("✅ Accessibility granted — MoveX is ready!", zh: "✅ 已获得辅助功能权限，MoveX 已就绪！")
             statusBadge.textColor = NSColor.systemGreen
             actionButton.isEnabled = false
         } else {
-            statusBadge.stringValue = "⏳ 当前状态：尚未授权"
+            statusBadge.stringValue = L10n.t("⏳ Status: Not yet granted", zh: "⏳ 当前状态：尚未授权")
             statusBadge.textColor = NSColor.systemOrange
             actionButton.isEnabled = true
         }

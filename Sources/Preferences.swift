@@ -10,6 +10,7 @@ final class Preferences {
         static let escCancelsCut = "escCancelsCut"
         static let menuBarStyle = "menuBarStyle"
         static let selectedLogoVariant = "selectedLogoVariant"
+        static let appLanguage = "appLanguage"
     }
 
     private let defaults = UserDefaults.standard
@@ -20,7 +21,8 @@ final class Preferences {
             Keys.playSound: true,
             Keys.escCancelsCut: true,
             Keys.menuBarStyle: "scissors",
-            Keys.selectedLogoVariant: "A"
+            Keys.selectedLogoVariant: "A",
+            Keys.appLanguage: AppLanguage.system.rawValue
         ])
     }
 
@@ -49,6 +51,15 @@ final class Preferences {
     var selectedLogoVariant: String {
         get { defaults.string(forKey: Keys.selectedLogoVariant) ?? "A" }
         set { defaults.set(newValue.uppercased(), forKey: Keys.selectedLogoVariant) }
+    }
+
+    /// `"system"`, `"en"`, or `"zh"`
+    var appLanguage: AppLanguage {
+        get {
+            let raw = defaults.string(forKey: Keys.appLanguage) ?? AppLanguage.system.rawValue
+            return AppLanguage(rawValue: raw) ?? .system
+        }
+        set { defaults.set(newValue.rawValue, forKey: Keys.appLanguage) }
     }
 
     var isLaunchAtLoginEnabled: Bool {

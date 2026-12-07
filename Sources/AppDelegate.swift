@@ -9,14 +9,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var permissionGuideController = PermissionGuideWindowController()
 
     private let statusMenuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let cancelCutMenuItem = NSMenuItem(title: "取消待剪切状态 (Esc)", action: #selector(cancelCutClicked), keyEquivalent: "")
-    private let grantAccessMenuItem = NSMenuItem(title: "⚠️ 授予辅助功能权限...", action: #selector(openAccessibilitySettings), keyEquivalent: "")
-    private let enabledMenuItem = NSMenuItem(title: "启用 MoveX", action: #selector(toggleEnabled), keyEquivalent: "")
-    private let soundMenuItem = NSMenuItem(title: "剪切时播放提示音", action: #selector(toggleSound), keyEquivalent: "")
-    private let escCancelMenuItem = NSMenuItem(title: "按 Esc 取消待剪切", action: #selector(toggleEscCancel), keyEquivalent: "")
-    private let launchAtLoginMenuItem = NSMenuItem(title: "开机自动启动", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
-    private let styleScissorsMenuItem = NSMenuItem(title: "剪刀图标 (✂️)", action: #selector(selectScissorsStyle), keyEquivalent: "")
-    private let styleCmdXMenuItem = NSMenuItem(title: "⌘X 字符徽章", action: #selector(selectCmdXStyle), keyEquivalent: "")
+    private let cancelCutMenuItem = NSMenuItem(title: "", action: #selector(cancelCutClicked), keyEquivalent: "")
+    private let grantAccessMenuItem = NSMenuItem(title: "", action: #selector(openAccessibilitySettings), keyEquivalent: "")
+    private let enabledMenuItem = NSMenuItem(title: "", action: #selector(toggleEnabled), keyEquivalent: "")
+    private let soundMenuItem = NSMenuItem(title: "", action: #selector(toggleSound), keyEquivalent: "")
+    private let escCancelMenuItem = NSMenuItem(title: "", action: #selector(toggleEscCancel), keyEquivalent: "")
+    private let launchAtLoginMenuItem = NSMenuItem(title: "", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+    private let styleParentMenuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let styleScissorsMenuItem = NSMenuItem(title: "", action: #selector(selectScissorsStyle), keyEquivalent: "")
+    private let styleCmdXMenuItem = NSMenuItem(title: "", action: #selector(selectCmdXStyle), keyEquivalent: "")
+    private let languageParentMenuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let langSystemMenuItem = NSMenuItem(title: "", action: #selector(selectSystemLanguage), keyEquivalent: "")
+    private let langEnglishMenuItem = NSMenuItem(title: "English", action: #selector(selectEnglishLanguage), keyEquivalent: "")
+    private let langChineseMenuItem = NSMenuItem(title: "简体中文", action: #selector(selectChineseLanguage), keyEquivalent: "")
+    private let galleryMenuItem = NSMenuItem(title: "", action: #selector(openLogoGallery), keyEquivalent: "")
+    private let aboutMenuItem = NSMenuItem(title: "", action: #selector(showAbout), keyEquivalent: "")
+    private let quitMenuItem = NSMenuItem(title: "", action: #selector(quitApp), keyEquivalent: "q")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         applySelectedAppIcon()
@@ -79,29 +87,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(soundMenuItem)
         menu.addItem(escCancelMenuItem)
 
-        let styleItem = NSMenuItem(title: "菜单栏图标样式", action: nil, keyEquivalent: "")
         let styleSubmenu = NSMenu()
         styleScissorsMenuItem.target = self
         styleCmdXMenuItem.target = self
         styleSubmenu.addItem(styleScissorsMenuItem)
         styleSubmenu.addItem(styleCmdXMenuItem)
-        styleItem.submenu = styleSubmenu
-        menu.addItem(styleItem)
+        styleParentMenuItem.submenu = styleSubmenu
+        menu.addItem(styleParentMenuItem)
+
+        let languageSubmenu = NSMenu()
+        langSystemMenuItem.target = self
+        langEnglishMenuItem.target = self
+        langChineseMenuItem.target = self
+        languageSubmenu.addItem(langSystemMenuItem)
+        languageSubmenu.addItem(langEnglishMenuItem)
+        languageSubmenu.addItem(langChineseMenuItem)
+        languageParentMenuItem.submenu = languageSubmenu
+        menu.addItem(languageParentMenuItem)
 
         menu.addItem(launchAtLoginMenuItem)
         menu.addItem(.separator())
 
-        let galleryItem = NSMenuItem(title: "选择 App Logo 图标 (A / B / C)...", action: #selector(openLogoGallery), keyEquivalent: "")
-        galleryItem.target = self
-        menu.addItem(galleryItem)
+        galleryMenuItem.target = self
+        menu.addItem(galleryMenuItem)
 
-        let aboutItem = NSMenuItem(title: "关于 MoveX", action: #selector(showAbout), keyEquivalent: "")
-        aboutItem.target = self
-        menu.addItem(aboutItem)
+        aboutMenuItem.target = self
+        menu.addItem(aboutMenuItem)
 
-        let quitItem = NSMenuItem(title: "退出 MoveX", action: #selector(quitApp), keyEquivalent: "q")
-        quitItem.target = self
-        menu.addItem(quitItem)
+        quitMenuItem.target = self
+        menu.addItem(quitMenuItem)
 
         statusItem.menu = menu
     }
@@ -126,7 +140,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func refreshLocalizedMenuTitles() {
+        cancelCutMenuItem.title = L10n.t("Cancel Pending Cut (Esc)", zh: "取消待剪切状态 (Esc)")
+        grantAccessMenuItem.title = L10n.t("⚠️ Grant Accessibility Access...", zh: "⚠️ 授予辅助功能权限...")
+        enabledMenuItem.title = L10n.t("Enable MoveX", zh: "启用 MoveX")
+        soundMenuItem.title = L10n.t("Play Sound on Cut", zh: "剪切时播放提示音")
+        escCancelMenuItem.title = L10n.t("Press Esc to Cancel Cut", zh: "按 Esc 取消待剪切")
+        launchAtLoginMenuItem.title = L10n.t("Launch at Login", zh: "开机自动启动")
+        styleParentMenuItem.title = L10n.t("Menu Bar Icon Style", zh: "菜单栏图标样式")
+        styleScissorsMenuItem.title = L10n.t("Scissors Icon (✂️)", zh: "剪刀图标 (✂️)")
+        styleCmdXMenuItem.title = L10n.t("⌘X Keycap Badge", zh: "⌘X 字符徽章")
+        languageParentMenuItem.title = L10n.t("Language", zh: "语言 / Language")
+        langSystemMenuItem.title = L10n.t("System Default", zh: "跟随系统")
+        galleryMenuItem.title = L10n.t("Choose App Icon (A / B / C)...", zh: "选择 App Logo 图标 (A / B / C)...")
+        aboutMenuItem.title = L10n.t("About MoveX", zh: "关于 MoveX")
+        quitMenuItem.title = L10n.t("Quit MoveX", zh: "退出 MoveX")
+    }
+
     private func refreshUI() {
+        refreshLocalizedMenuTitles()
+
         let trusted = AccessibilityHelper.isTrusted(prompt: false)
         let enabled = Preferences.shared.isEnabled
 
@@ -134,21 +167,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         cancelCutMenuItem.isHidden = !engine.isCutPending
 
         if !trusted {
-            statusMenuItem.title = "⚠️ 等待授予辅助功能权限"
+            statusMenuItem.title = L10n.t("⚠️ Waiting for Accessibility permission", zh: "⚠️ 等待授予辅助功能权限")
         } else if !enabled {
-            statusMenuItem.title = "⏸ MoveX 已暂停"
+            statusMenuItem.title = L10n.t("⏸ MoveX Paused", zh: "⏸ MoveX 已暂停")
         } else if engine.isCutPending {
             let names = engine.cutItemNames
             if names.count == 1, let first = names.first {
                 let display = first.count > 24 ? String(first.prefix(22)) + "…" : first
-                statusMenuItem.title = "✂️ 待移动: \(display)"
+                statusMenuItem.title = L10n.t("✂️ Pending move: \(display)", zh: "✂️ 待移动: \(display)")
             } else {
-                statusMenuItem.title = "✂️ 待移动: \(names.count) 个项目（按 ⌘V 移动）"
+                statusMenuItem.title = L10n.t(
+                    "✂️ Pending move: \(names.count) items (press ⌘V)",
+                    zh: "✂️ 待移动: \(names.count) 个项目（按 ⌘V 移动）"
+                )
             }
         } else if engine.isTapActive {
-            statusMenuItem.title = "✅ MoveX 运行中（仅在 Finder 生效）"
+            statusMenuItem.title = L10n.t("✅ MoveX Active (Finder only)", zh: "✅ MoveX 运行中（仅在 Finder 生效）")
         } else {
-            statusMenuItem.title = "⚠️ 事件监听未启动，请检查辅助功能权限"
+            statusMenuItem.title = L10n.t("⚠️ Event tap inactive — check Accessibility", zh: "⚠️ 事件监听未启动，请检查辅助功能权限")
         }
 
         enabledMenuItem.state = enabled ? .on : .off
@@ -160,6 +196,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         styleScissorsMenuItem.state = (style == "scissors") ? .on : .off
         styleCmdXMenuItem.state = (style == "cmdx") ? .on : .off
 
+        let lang = Preferences.shared.appLanguage
+        langSystemMenuItem.state = (lang == .system) ? .on : .off
+        langEnglishMenuItem.state = (lang == .en) ? .on : .off
+        langChineseMenuItem.state = (lang == .zh) ? .on : .off
+
         updateStatusBarButton(trusted: trusted, enabled: enabled, isCutPending: engine.isCutPending)
     }
 
@@ -167,7 +208,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let button = statusItem.button else { return }
 
         if !trusted {
-            button.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: "需要辅助功能权限")
+            button.image = NSImage(
+                systemSymbolName: "exclamationmark.triangle",
+                accessibilityDescription: L10n.t("Accessibility permission required", zh: "需要辅助功能权限")
+            )
             button.title = ""
             button.appearsDisabled = false
             return
@@ -279,14 +323,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         refreshUI()
     }
 
+    private func applyLanguageChange(_ language: AppLanguage) {
+        Preferences.shared.appLanguage = language
+        refreshUI()
+        logoGalleryController.applyLocalization()
+        permissionGuideController.applyLocalization()
+    }
+
+    @objc private func selectSystemLanguage() {
+        applyLanguageChange(.system)
+    }
+
+    @objc private func selectEnglishLanguage() {
+        applyLanguageChange(.en)
+    }
+
+    @objc private func selectChineseLanguage() {
+        applyLanguageChange(.zh)
+    }
+
     @objc private func toggleLaunchAtLogin() {
         let target = !Preferences.shared.isLaunchAtLoginEnabled
         if let error = Preferences.shared.setLaunchAtLogin(target) {
             NSApp.activate(ignoringOtherApps: true)
             let alert = NSAlert()
             alert.alertStyle = .informational
-            alert.messageText = "无法更改开机自启设置"
-            alert.informativeText = "请先将 MoveX.app 拖入「应用程序 (/Applications)」文件夹后再开启开机自启。\n\n详细信息：\(error.localizedDescription)"
+            alert.messageText = L10n.t("Unable to Update Launch at Login", zh: "无法更改开机自启设置")
+            alert.informativeText = L10n.t(
+                "Please move MoveX.app into the Applications (/Applications) folder before enabling Launch at Login.\n\nDetails: \(error.localizedDescription)",
+                zh: "请先将 MoveX.app 拖入「应用程序 (/Applications)」文件夹后再开启开机自启。\n\n详细信息：\(error.localizedDescription)"
+            )
             alert.runModal()
         }
         refreshUI()
@@ -294,7 +360,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openLogoGallery() {
         NSApp.activate(ignoringOtherApps: true)
-        logoGalleryController.refreshSelectionUI()
+        logoGalleryController.applyLocalization()
         logoGalleryController.showWindow(nil)
         logoGalleryController.window?.makeKeyAndOrderFront(nil)
     }
@@ -303,14 +369,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "MoveX (v1.0.0)"
-        alert.informativeText = """
-        在 macOS 访达（Finder）和桌面中实现真正的：
-        • ⌘X 剪切文件 / 文件夹（安全触发原生复制并标记待移动）
-        • ⌘V 粘贴并移动（自动转换为原生 ⌥⌘V 移动项目）
-        • 重命名或搜索输入框中自动放行文本 ⌘X / ⌘V
-        • Esc 或其他应用复制自动取消待移动状态
-        """
+        alert.messageText = "MoveX (v\(L10n.appVersion))"
+        alert.informativeText = L10n.t(
+            """
+            Native ⌘X Cut & ⌘V Move for macOS Finder and Desktop:
+            • ⌘X safely triggers Finder's Copy and marks items for moving
+            • ⌘V translates to Finder's native Move Item Here (⌥⌘V)
+            • Automatically passes through text editing in rename & search fields
+            • Esc or copying anything else cancels the pending move
+            """,
+            zh: """
+            在 macOS 访达（Finder）和桌面中实现真正的：
+            • ⌘X 剪切文件 / 文件夹（安全触发原生复制并标记待移动）
+            • ⌘V 粘贴并移动（自动转换为原生 ⌥⌘V 移动项目）
+            • 重命名或搜索输入框中自动放行文本 ⌘X / ⌘V
+            • Esc 或其他应用复制自动取消待移动状态
+            """
+        )
         alert.icon = NSApp.applicationIconImage
         alert.runModal()
     }

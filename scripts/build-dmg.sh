@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="MoveX"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 ICON_CHOICE="${ICON_CHOICE:-A}"
 DMG_NAME="${APP_NAME}-${VERSION}-Universal.dmg"
 DMG_PATH="$ROOT_DIR/dist/$DMG_NAME"
@@ -18,9 +18,27 @@ trap 'rm -rf "$STAGING_DIR"' EXIT
 cp -R "$ROOT_DIR/dist/${APP_NAME}.app" "$STAGING_DIR/${APP_NAME}.app"
 ln -s /Applications "$STAGING_DIR/Applications"
 
-cat > "$STAGING_DIR/安装说明.txt" <<'EOF'
-MoveX 安装与使用说明
-====================
+cat > "$STAGING_DIR/README-Install.txt" <<'EOF'
+MoveX — Installation & Usage (English)
+======================================
+
+1. Install
+   Drag MoveX.app into the Applications folder.
+
+2. First Launch (Ad-hoc Signed Build)
+   Because this open-source build is ad-hoc signed and not notarized with Apple, macOS may block the first launch. You can allow it via either method:
+   • System Settings → Privacy & Security → scroll down and click "Open Anyway"
+   • Or run once in Terminal:
+     xattr -cr /Applications/MoveX.app
+
+3. Grant Accessibility Permission
+   Open MoveX and enable it under System Settings → Privacy & Security → Accessibility.
+   You can then press ⌘X to cut and ⌘V to move files/folders in Finder and Desktop (text editing in rename/search fields passes through automatically).
+
+---
+
+MoveX 安装与使用说明（简体中文）
+================================
 
 1. 安装应用
    将 MoveX.app 拖入旁边的 Applications（应用程序）文件夹。
