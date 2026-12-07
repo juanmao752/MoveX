@@ -1,56 +1,48 @@
+<p align="right">
+  English | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
 <p align="center">
-  <img src="assets/logos/preview-a.png" width="112" alt="MoveX 应用图标 / MoveX app icon" />
+  <img src="assets/logos/preview-a.png" width="112" alt="MoveX app icon" />
 </p>
 
 <h1 align="center">MoveX</h1>
 
-<p align="center"><strong>在 Mac 访达里，按 ⌘X 剪切文件，按 ⌘V 移到新位置。</strong></p>
+<p align="center"><strong>Press ⌘X to cut files in macOS Finder, then ⌘V to move them to a new location.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/juanmao752/MoveX/raw/refs/heads/downloads/MoveX-1.0.0-Universal.dmg">下载 MoveX · Download</a>
-  · <a href="#english">English</a>
+  <a href="https://github.com/juanmao752/MoveX/raw/refs/heads/downloads/MoveX-1.0.0-Universal.dmg">Download MoveX</a>
+  · <a href="README.zh-CN.md">简体中文</a>
   · <a href="LICENSE">MIT License</a>
 </p>
 
-<p align="center">macOS 13 或更新版本 · Apple 芯片与 Intel Mac</p>
+<p align="center">macOS 13 or later · Apple silicon &amp; Intel Macs</p>
 
-## 怎么用
+## How It Works
 
-| 操作 | 效果 |
+| Action | Result |
 | --- | --- |
-| 在访达或桌面选中文件、文件夹，按 <kbd>⌘</kbd><kbd>X</kbd> | 标记为待移动。此时文件仍在原位置。 |
-| 打开目标文件夹，按 <kbd>⌘</kbd><kbd>V</kbd> | 调用访达自带的「将项目移到此处」（<kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd>）。 |
-| 在访达按 <kbd>Esc</kbd>，或在菜单栏选择「取消待剪切状态」 | 取消这次待移动操作。可在菜单栏关闭 Esc 取消。 |
+| Select files or folders in Finder / Desktop and press <kbd>⌘</kbd><kbd>X</kbd> | Marks items as pending move. Original files remain untouched until pasted. |
+| Open the destination folder and press <kbd>⌘</kbd><kbd>V</kbd> | Runs Finder's native **Move Item Here** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd>). |
+| Press <kbd>Esc</kbd> in Finder or choose **Cancel Pending Cut** from the menu bar | Clears the pending move state (Esc cancel can be toggled in the menu bar). |
 
-复制其他内容或剪贴板发生变化时，MoveX 会取消待移动状态。在访达的重命名、搜索等文本输入框中，⌘X 和 ⌘V 仍用于编辑文字。菜单栏可随时暂停 MoveX、切换图标、关闭提示音或设置登录时启动。
+Copying anything else or changing the clipboard automatically cancels the pending move. Inside Finder text fields (renaming files, search bar, Go-to-Folder), `⌘X` and `⌘V` continue to work normally for text editing. From the menu bar, you can pause MoveX, switch icon styles, toggle sound feedback, or enable Launch at Login.
 
-## 安装
+## Installation
 
-1. 下载 [MoveX-1.0.0-Universal.dmg](https://github.com/juanmao752/MoveX/raw/refs/heads/downloads/MoveX-1.0.0-Universal.dmg)，把 `MoveX.app` 拖到「应用程序」。
-2. 首次打开时，macOS 可能提示无法验证应用。这个版本使用临时签名（ad-hoc），未通过 Apple 公证。如果你确认下载来源并信任该文件，可在尝试打开后，前往「系统设置 → 隐私与安全性」，点击「仍要打开」。[Apple 安装说明](https://support.apple.com/zh-cn/102445)
-3. 按应用提示，前往「系统设置 → 隐私与安全性 → 辅助功能」，开启 MoveX 的权限。MoveX 用这个权限在访达里识别快捷键，并区分文件选择与文本输入。
+1. Download [MoveX-1.0.0-Universal.dmg](https://github.com/juanmao752/MoveX/raw/refs/heads/downloads/MoveX-1.0.0-Universal.dmg) and drag `MoveX.app` into **Applications**.
+2. On first launch, macOS may warn that the app cannot be verified. This open-source build is ad-hoc signed and not notarized with Apple. If you trust the download source, try opening it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. ([Apple support guide](https://support.apple.com/en-us/102445))
+3. Follow the prompt to enable **MoveX** under **System Settings → Privacy & Security → Accessibility** so it can detect `⌘X` / `⌘V` in Finder and distinguish file selection from text input.
 
-## 从源码构建
+## Build from Source
 
-需要 macOS 和带有 Swift 编译器的 Xcode Command Line Tools。进入仓库目录后运行：
+Requires macOS and Xcode Command Line Tools with the Swift compiler. Run from the repository root:
 
 ```bash
 ./scripts/build.sh       # dist/MoveX.app
 ./scripts/build-dmg.sh   # dist/MoveX-1.0.0-Universal.dmg
 ```
 
-## English
+## Credits & License
 
-MoveX is a native macOS menu bar app for moving files and folders in Finder and on the desktop with **⌘X → ⌘V**. It requires macOS 13 or later and runs on both Apple silicon and Intel Macs.
-
-- Select items and press **⌘X** to mark them for moving. Open the destination folder and press **⌘V** to run Finder’s built-in **Move Item Here** command.
-- Press **Esc** in Finder or cancel from the menu bar to clear the pending move. Copying something else or changing the clipboard also cancels it. Finder text fields keep their usual shortcuts.
-- Pause MoveX, toggle sound, choose a menu bar icon, or enable launch at login from the menu bar.
-
-**Install.** Download [MoveX-1.0.0-Universal.dmg](https://github.com/juanmao752/MoveX/raw/refs/heads/downloads/MoveX-1.0.0-Universal.dmg) and drag MoveX into Applications. This build is ad-hoc signed and has no Apple notarization. If macOS blocks the first launch and you trust the download, try opening it first, then use **System Settings → Privacy & Security → Open Anyway**. Enable MoveX under **Privacy & Security → Accessibility** to let it handle shortcuts and detect Finder text fields. [Apple support](https://support.apple.com/en-us/102445)
-
-**Build.** Install the Xcode Command Line Tools with Swift, then run `./scripts/build.sh` for the app or `./scripts/build-dmg.sh` for the disk image.
-
-## 致谢与许可证 · Credits and license
-
-MoveX 以 Swift 编写，灵感来自 Sindre Sorhus 的 [Command X](https://sindresorhus.com/command-x)。项目采用 [MIT 许可证](LICENSE)。
+MoveX is written from scratch in Swift using public macOS APIs, inspired by Sindre Sorhus's [Command X](https://sindresorhus.com/command-x). Released under the [MIT License](LICENSE).
